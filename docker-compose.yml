@@ -1,0 +1,105 @@
+# CloudLog Lens - complete local stack
+#
+#   docker compose up --build          # run in the foreground
+#   docker compose up --build -d       # run in the background
+#   docker compose down                # stop everything
+#   docker compose logs -f backend     # follow backend logs
+#
+# Dashboard  -> http://localhost:8501
+# API docs   -> http://localhost:8000/docs
+# Health     -> http://localhost:8000/health
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    image: cloudlog-lens-backend
+    container_name: cloudlog-lens-backend
+    ports:
+      - "8000:8000"
+    environment:
+      # SQLite inside the persistent volume - no manual database setup needed.
+      DATABASE_URL: "sqlite:////app/data/cloudlog.db"
+      ENVIRONMENT: "development"
+      APP_VERSION: "1.0.0"
+      LOG_LEVEL: "INFO"
+      # Optional - leave empty to disable Discord notifications entirely.
+      DISCORD_WEBHOOK_URL: "${DISCORD_WEBHOOK_URL:-}"
+      # Optional - leave empty to disable API-key protection locally.
+      INGEST_API_KEY: "${INGEST_API_KEY:-}"
+      CORS_ORIGINS: "*"
+    volumes:
+      - cloudlog-data:/app/data
+    healthcheck:
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).status == 200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+    restart: unless-stopped
+    stop_grace_period: 20s
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    image: cloudlog-lens-dashboard
+    container_name: cloudlog-lens-dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      API_URL: "http://backend:8000"
+      INGEST_API_KEY: "${INGEST_API_KEY:-}"
+      DASHBOARD_API_TIMEOUT: "25"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=5).status == 200 else 1)"
+      interval: 20s
+      timeout: 5s
+      retries: 12
+      start_period: 35s
+    restart: unless-stopped
+    stop_grace_period: 20s
+
+  # Reuses the backend image: it only needs Python + the simulator package.
+  simulator:
+    image: cloudlog-lens-backend
+    container_name: cloudlog-lens-simulator
+    command:
+      - python
+      - simulator/generate_logs.py
+      - --api-url
+      - http://backend:8000
+      - --rate
+      - "1"
+      - --batch-size
+      - "10"
+      - --environment
+      - development
+    environment:
+      API_URL: "http://backend:8000"
+      INGEST_API_KEY: "${INGEST_API_KEY:-}"
+    depends_on:
+      backend:
+        condition: service_healthy
+    # The image's HEALTHCHECK probes the API on :8000, which the simulator
+    # client does not serve. It is a daemon, so container liveness is enough.
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+    stop_grace_period: 15s
+
+volumes:
+  cloudlog-data:
+    name: cloudlog-lens-data

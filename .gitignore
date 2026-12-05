@@ -1,0 +1,41 @@
+# --- Python ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# --- Secrets & local environment -----------------------------------------
+.env
+.env.local
+*.pem
+*.key
+
+# --- Local database files -------------------------------------------------
+*.db
+*.sqlite
+*.sqlite3
+data/
+cloudlog*.db
+
+# --- Editors / OS ---------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Logs -----------------------------------------------------------------
+*.log
+logs/
+
+# --- Streamlit ------------------------------------------------------------
+.streamlit/secrets.toml
+
+# --- Coverage -------------------------------------------------------------
+htmlcov/
+.coverage
+coverage.xml

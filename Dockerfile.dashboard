@@ -1,0 +1,28 @@
+# CloudLog Lens - Streamlit dashboard image
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+COPY dashboard/requirements.txt /app/dashboard/requirements.txt
+RUN pip install --no-cache-dir -r /app/dashboard/requirements.txt
+
+COPY dashboard/ /app/dashboard/
+
+EXPOSE 8501
+
+HEALTHCHECK --interval=20s --timeout=5s --start-period=30s --retries=5 \
+    CMD python -c "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=5).status == 200 else 1)"
+
+CMD ["streamlit", "run", "dashboard/app.py", \
+     "--server.port=8501", \
+     "--server.address=0.0.0.0", \
+     "--server.headless=true", \
+     "--server.enableCORS=false", \
+     "--server.enableXsrfProtection=true", \
+     "--browser.gatherUsageStats=false", \
+     "--theme.base=dark"]

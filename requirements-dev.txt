@@ -1,0 +1,5 @@
+# Development / test dependencies (install on top of backend requirements)
+-r backend/requirements.txt
+-r dashboard/requirements.txt
+pytest>=8.0
+httpx>=0.27
