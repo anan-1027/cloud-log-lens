@@ -827,17 +827,37 @@ All tests must pass before the MVP is considered complete.
 
 ## 22. Screenshots
 
-> Replace the placeholders below with real captures after running the stack.
+Captured from the live Docker stack against real data produced by the
+simulator. Regenerate them any time with:
 
-| Page | Screenshot |
-|---|---|
-| Executive Overview | `docs/screenshots/01-overview.png` |
-| Log Monitoring | `docs/screenshots/02-log-monitoring.png` |
-| Failure Simulation Lab (running) | `docs/screenshots/03-simulation-lab.png` |
-| Incident Explorer | `docs/screenshots/04-incident-explorer.png` |
-| Experiment Reports | `docs/screenshots/05-experiment-reports.png` |
-| Swagger documentation | `docs/screenshots/06-swagger.png` |
-| Docker Compose stack | `docs/screenshots/07-docker-compose.png` |
+```bash
+pip install playwright && playwright install chromium
+python scripts/capture_screenshots.py
+```
+
+### Executive Overview
+
+![Executive Overview](docs/screenshots/01-overview.png)
+
+### Log Monitoring
+
+![Log Monitoring](docs/screenshots/02-log-monitoring.png)
+
+### Failure Simulation & Recovery Lab
+
+![Simulation Lab](docs/screenshots/03-simulation-lab.png)
+
+### Incident Explorer
+
+![Incident Explorer](docs/screenshots/04-incident-explorer.png)
+
+### Experiment Reports (MTTD / MTTR / detection rate)
+
+![Experiment Reports](docs/screenshots/05-experiment-reports.png)
+
+### Swagger / OpenAPI documentation
+
+![Swagger UI](docs/screenshots/06-swagger.png)
 
 ---
 
